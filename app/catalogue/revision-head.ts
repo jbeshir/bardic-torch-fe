@@ -18,6 +18,12 @@ export interface RevisionHead {
   readonly summary: string;
   readonly credit: string;
   readonly entity: RevisionEntity;
+  /**
+   * Nothing for a crawler to follow, as on the entity's Read view
+   * (`noindex, nofollow`): a revision of a restricted piece, or of a person
+   * who prefers not to have a page (its snapshot shows only their identity).
+   */
+  readonly restricted: boolean;
 }
 
 function entityOf(revision: Revision): RevisionEntity {
@@ -70,5 +76,10 @@ export function revisionHead(revision: Revision): RevisionHead {
     summary: revision.summary,
     credit: revisionCredit(revision),
     entity: entityOf(revision),
+    restricted:
+      revision.entity_type === "piece"
+        ? revision.entity.conservation_status === "restricted"
+        : revision.entity_type === "person" &&
+          revision.snapshot.profile === null,
   };
 }

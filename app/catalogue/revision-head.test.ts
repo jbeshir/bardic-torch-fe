@@ -31,6 +31,7 @@ describe("revisionHead", () => {
         title: "Muster Field",
         path: "/events/muster-field",
       },
+      restricted: false,
     });
     expect(JSON.stringify(revisionHead(EVENT))).not.toContain("private");
   });
@@ -56,4 +57,28 @@ describe("revisionHead", () => {
     } as unknown as Revision);
     expect(head.entity).toMatchObject({ section: { label }, path });
   });
+
+  it.each([
+    [
+      "a restricted piece",
+      true,
+      "piece",
+      { conservation_status: "restricted" },
+      {},
+    ],
+    ["another piece", false, "piece", { conservation_status: "low_risk" }, {}],
+    ["a person with no page", true, "person", {}, { profile: null }],
+    ["a person with a page", false, "person", {}, { profile: {} }],
+  ] as const)(
+    "is restricted for %s: %s",
+    (_why, restricted, type, entity, snapshot) => {
+      const head = revisionHead({
+        ...EVENT,
+        entity_type: type,
+        entity: { ...EVENT.entity, ...entity },
+        snapshot: { ...EVENT.snapshot, ...snapshot },
+      } as unknown as Revision);
+      expect(head.restricted).toBe(restricted);
+    }
+  );
 });

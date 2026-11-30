@@ -28,7 +28,8 @@ import { getRevision } from "~/server/catalogue.server";
  * §4.11), for any of the five entity types (the API's `entity_type`). The
  * heading and links name the entity as it is now (`entity`). Snapshots are
  * redacted by what is visible today, so the page always says so: it never
- * passes a view off as what was saved. `noindex, follow`.
+ * passes a view off as what was saved. `noindex, follow` (`nofollow` too
+ * for a restricted piece or a person who prefers not to have a page).
  */
 
 const WHAT = "this revision";
@@ -62,7 +63,7 @@ export const meta: MetaFunction = args => {
     title: `Revision ${revision.id} of ${title}`,
     description: `What revision ${revision.id} of ${title} changed in the Bardic Torch catalogue, and who made it.`,
     path: `/revisions/${revision.id}`,
-    robots: "noindex, follow",
+    robots: revision.restricted ? "noindex, nofollow" : "noindex, follow",
   });
 };
 

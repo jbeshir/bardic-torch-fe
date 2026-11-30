@@ -133,6 +133,9 @@ type Check =
   | { readonly location: string }
   | { readonly contains: string };
 
+/** The robots meta of a page with nothing for a crawler to follow. */
+const NOFOLLOW = `content="noindex, nofollow"`;
+
 const PAGES: readonly (readonly [string, number, Check])[] = [
   [
     "/",
@@ -149,12 +152,15 @@ const PAGES: readonly (readonly [string, number, Check])[] = [
   ["/pieces/the-unfinished-lay", 200, { h1: "The Unfinished Lay" }],
   ["/pieces/the-copper-kettle/history", 200, { h1: "The Copper Kettle" }],
   ["/revisions/1003", 200, { h1: "Revision 1003 of The Copper Kettle" }],
+  ["/revisions/1003", 200, { contains: `content="noindex, follow"` }],
+  ["/revisions/1005", 200, { contains: NOFOLLOW }],
   ["/search?q=northmarch", 200, { h1: "Search" }],
   ["/bards", 200, { h1: "Bards" }],
   ["/bards?letter=W", 200, { h1: "Bards" }],
   ["/bards/wren-of-the-vale", 200, { h1: "Wren of the Vale" }],
   ["/bards/hollis-fenn", 200, { h1: "Hollis Fenn" }],
   ["/bards/hollis-fenn", 200, { contains: ">Asked not to have a page, <" }],
+  ["/bards/hollis-fenn/history", 200, { contains: NOFOLLOW }],
   ["/categories", 200, { h1: "Categories" }],
   ["/categories/swords", 200, { h1: "Swords" }],
   ["/collections", 200, { h1: "Collections" }],
