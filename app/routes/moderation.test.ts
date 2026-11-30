@@ -204,6 +204,19 @@ describe("the contact form", () => {
     expect(await noToken.text()).toContain("the check that you’re not a robot");
   });
 
+  it("takes a page on this site as the address, as its help asks", async () => {
+    const html = await (await get("/contact")).text();
+    const field = /<input[^>]*name="url"[^>]*>/.exec(html)?.[0];
+    expect(field).toContain('type="text"');
+    expect(field).toContain('inputMode="url"');
+
+    const sent = await post("/contact", {
+      ...MESSAGE,
+      url: " /pieces/the-copper-kettle ",
+    });
+    expect(sent.status).toBe(303);
+  });
+
   it("sends the request, which the inbox then lists", async () => {
     const sent = await post("/contact", MESSAGE);
     expect(sent.status).toBe(303);
