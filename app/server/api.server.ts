@@ -152,7 +152,9 @@ function upstreamError(
         message:
           operationId === "getModerationLink"
             ? "No link on the site has that address."
-            : "We couldn’t find what you asked for. Reload the page and try again.",
+            : operationId === "setUserBlocked"
+              ? "No user has that ID."
+              : "We couldn’t find what you asked for. Reload the page and try again.",
       };
     case "possible_duplicate":
       return {

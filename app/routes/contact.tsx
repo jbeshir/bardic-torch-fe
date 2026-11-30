@@ -242,7 +242,7 @@ export default function ContactRoute() {
           error={fields.url}
           optional
         >
-          <Input name="url" type="url" defaultValue={values.url} />
+          <Input name="url" inputMode="url" defaultValue={values.url} />
         </Field>
         <Field
           label={FIELD_LABELS.message}

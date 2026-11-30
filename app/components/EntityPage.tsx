@@ -34,10 +34,12 @@ export function EntityPage({
       {...page}
       views={history ? [read, edit, past] : [read, edit]}
       banners={
-        <>
-          {pending ? <PageBanner kind="pending" path={path} /> : null}
-          {banners}
-        </>
+        pending || banners ? (
+          <>
+            {pending ? <PageBanner kind="pending" path={path} /> : null}
+            {banners}
+          </>
+        ) : undefined
       }
     />
   );

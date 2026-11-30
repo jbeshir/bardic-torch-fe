@@ -133,6 +133,9 @@ type Check =
   | { readonly location: string }
   | { readonly contains: string };
 
+/** The robots meta of a page with nothing for a crawler to follow. */
+const NOFOLLOW = `content="noindex, nofollow"`;
+
 const PAGES: readonly (readonly [string, number, Check])[] = [
   [
     "/",
@@ -149,12 +152,15 @@ const PAGES: readonly (readonly [string, number, Check])[] = [
   ["/pieces/the-unfinished-lay", 200, { h1: "The Unfinished Lay" }],
   ["/pieces/the-copper-kettle/history", 200, { h1: "The Copper Kettle" }],
   ["/revisions/1003", 200, { h1: "Revision 1003 of The Copper Kettle" }],
+  ["/revisions/1003", 200, { contains: `content="noindex, follow"` }],
+  ["/revisions/1005", 200, { contains: NOFOLLOW }],
   ["/search?q=northmarch", 200, { h1: "Search" }],
   ["/bards", 200, { h1: "Bards" }],
   ["/bards?letter=W", 200, { h1: "Bards" }],
   ["/bards/wren-of-the-vale", 200, { h1: "Wren of the Vale" }],
   ["/bards/hollis-fenn", 200, { h1: "Hollis Fenn" }],
   ["/bards/hollis-fenn", 200, { contains: ">Asked not to have a page, <" }],
+  ["/bards/hollis-fenn/history", 200, { contains: NOFOLLOW }],
   ["/categories", 200, { h1: "Categories" }],
   ["/categories/swords", 200, { h1: "Swords" }],
   ["/collections", 200, { h1: "Collections" }],
@@ -230,6 +236,14 @@ describe("server-rendered routes", () => {
     );
     const html = await (await get(url, cookie)).text();
     expect(/<h1[^>]*>(.*?)<\/h1>/s.exec(html)?.[1]).toBe(h1);
+  });
+
+  it("leaves the banner space out of an entity page with no banner", async () => {
+    const container = '<div class="mt-6 grid gap-3">';
+    const plain = await (await get("/pieces/the-copper-kettle")).text();
+    expect(plain).not.toContain(container);
+    const stub = await (await get("/pieces/the-unfinished-lay")).text();
+    expect(stub).toContain(container);
   });
 
   it("sends a restricted piece's licensing source but none of its other links", async () => {

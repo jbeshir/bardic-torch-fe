@@ -53,6 +53,7 @@ export const meta: MetaFunction = args => {
     name: layout?.person.name,
     path: historyPath(args.params.slug ?? ""),
     missing: MISSING,
+    restricted: layout?.person.profile === null,
   });
 };
 

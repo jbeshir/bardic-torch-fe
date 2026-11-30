@@ -7,8 +7,9 @@ import { pageMeta } from "./seo";
 /**
  * The meta of an entity's History view (plan §4.11): "History of {name}"
  * (", page 2"), named from the layout's data, canonical to itself and
- * `noindex, follow` (`nofollow` too for a restricted piece); a failure
- * titled like its boundary's h1.
+ * `noindex, follow` (`nofollow` too for a restricted piece or a person
+ * who prefers not to have a page); a failure titled like its boundary's
+ * h1.
  */
 export function historyMeta(
   args: MetaArgs,
@@ -25,8 +26,9 @@ export function historyMeta(
     /** What a 404 says is missing: "that category". */
     readonly missing: string;
     /**
-     * A restricted piece's history: nothing for a crawler to follow either,
-     * as on its Read view (`noindex, nofollow`).
+     * A restricted piece's history, or that of a person who prefers not to
+     * have a page: nothing for a crawler to follow either, as on its Read
+     * view (`noindex, nofollow`).
      */
     readonly restricted?: boolean;
   }

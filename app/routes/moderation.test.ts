@@ -169,6 +169,17 @@ describe("the moderation pages", () => {
       "Moderators can’t be blocked or unblocked."
     );
   });
+
+  it("say no user has an unknown ID", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const response = await post(
+      "/moderation/users",
+      { user_id: "fixture|nobody", blocked: "true" },
+      "moderator"
+    );
+    expect(response.status).toBe(404);
+    expect(await response.text()).toContain("No user has that ID.");
+  });
 });
 
 describe("the contact form", () => {
@@ -202,6 +213,19 @@ describe("the contact form", () => {
       "cf-turnstile-response": "",
     });
     expect(await noToken.text()).toContain("the check that you’re not a robot");
+  });
+
+  it("takes a page on this site as the address, as its help asks", async () => {
+    const html = await (await get("/contact")).text();
+    const field = /<input[^>]*name="url"[^>]*>/.exec(html)?.[0];
+    expect(field).toContain('type="text"');
+    expect(field).toContain('inputMode="url"');
+
+    const sent = await post("/contact", {
+      ...MESSAGE,
+      url: " /pieces/the-copper-kettle ",
+    });
+    expect(sent.status).toBe(303);
   });
 
   it("sends the request, which the inbox then lists", async () => {
