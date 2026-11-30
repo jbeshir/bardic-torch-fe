@@ -169,6 +169,17 @@ describe("the moderation pages", () => {
       "Moderators can’t be blocked or unblocked."
     );
   });
+
+  it("say no user has an unknown ID", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const response = await post(
+      "/moderation/users",
+      { user_id: "fixture|nobody", blocked: "true" },
+      "moderator"
+    );
+    expect(response.status).toBe(404);
+    expect(await response.text()).toContain("No user has that ID.");
+  });
 });
 
 describe("the contact form", () => {
