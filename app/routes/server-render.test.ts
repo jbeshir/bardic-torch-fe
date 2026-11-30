@@ -232,6 +232,14 @@ describe("server-rendered routes", () => {
     expect(/<h1[^>]*>(.*?)<\/h1>/s.exec(html)?.[1]).toBe(h1);
   });
 
+  it("leaves the banner space out of an entity page with no banner", async () => {
+    const container = '<div class="mt-6 grid gap-3">';
+    const plain = await (await get("/pieces/the-copper-kettle")).text();
+    expect(plain).not.toContain(container);
+    const stub = await (await get("/pieces/the-unfinished-lay")).text();
+    expect(stub).toContain(container);
+  });
+
   it("sends a restricted piece's licensing source but none of its other links", async () => {
     const html = await (await get("/pieces/the-dragons-hoard")).text();
     expect(html).toContain("https://wren-vale.example/sharing");
